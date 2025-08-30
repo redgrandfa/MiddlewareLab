@@ -1,0 +1,28 @@
+﻿request同時匹配到多個endpoint時，例如有controller又有minimal  是以順序決定嗎
+ChatGPT 說：
+
+你問到的是 Endpoint Routing 的比對原則 👌
+這跟「順序」和「匹配度」都有關，但不是單純誰先寫誰先中。
+
+🚦 .NET 的 Endpoint 選擇規則
+
+所有 endpoint 都會先被收集到 EndpointDataSource 裡
+
+不管是 Minimal API (MapGet) 還是 Controller (MapControllers)，最後都變成一個 Endpoint 物件。
+
+它們的「定義順序」大部分情況 不影響 最後選擇。
+
+選擇優先級 → 按照路由模板的匹配度 (route matching precedence)
+
+精確路徑比廣泛路徑優先：
+/home/index > /home/{id} > {*anything}
+
+靜態片段比參數優先：
+/product/list > /product/{id}
+
+多段比少段優先：
+/a/b/c > /a/{*rest}
+
+如果有完全相同的路由 pattern
+系統會嘗試用 HTTP method 區分 (GET/POST/PUT …)。
+如果還是有多個相同候選 → 直接丟 AmbiguousMatchException，啟動就會報錯，而不是等到 runtime。
